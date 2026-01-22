@@ -12,6 +12,7 @@ import { SizeInput } from './SizeInput'
 import { PercentSlider } from './PercentSlider'
 import { SubmitButton } from './SubmitButton'
 import { createOrder, getOrderStatus } from '@/api/mock';
+import { LeverageSlider } from './LeverageSlider';
 
 // Available balance (mock data)
 const availableBalance = 10000 // USDC
@@ -26,6 +27,7 @@ export function TradingPanel() {
   const [calculatedValues, setCalculatedValues] = useState<CalculatedValues | null>(null);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
+  const [leverage, setLeverage] = useState<number>(1);
 
   const handleChangeOrderType = useCallback((type: OrderType) => {
     setOrderType(type);
@@ -39,7 +41,7 @@ export function TradingPanel() {
         side,
         entryPrice: Number(entryPrice),
         size: Number(size),
-        leverage: 1,
+        leverage,
       });
 
       const toastId = toast.loading(`Order ${result.orderId} - Checking status...`, {
@@ -96,30 +98,36 @@ export function TradingPanel() {
     } finally {
       setLoading(false);
     }
-  }, [side, entryPrice, size]);
+  }, [side, entryPrice, size, leverage]);
 
   const handleChangePercent = useCallback((percent: number) => {
-    const newSize = (availableBalance * percent / 100 / Number(entryPrice));
+    const newSize = (availableBalance * percent / 100 / Number(entryPrice)) * leverage;
     setPercent(percent);
     if (isNaN(Number(newSize)) || Number(newSize) <= 0 || newSize === Infinity) {
       setSize('0');
       return;
     }
     setSize(newSize.toString());
-  }, [availableBalance, entryPrice]);
+  }, [availableBalance, entryPrice, leverage]);
 
   const handleChangeSize = useCallback((size: string) => {
     setSize(size);
-    const calculatedPercent = Math.round(Number(size) * Number(entryPrice) / availableBalance * 100);
+    const calculatedPercent = Math.round(Number(size) * Number(entryPrice) / leverage / availableBalance * 100);
     setPercent(Math.max(0, Math.min(100, calculatedPercent)));
-  }, [availableBalance, entryPrice]);
+  }, [availableBalance, entryPrice, leverage]);
+
+  const handleChangeLeverage = useCallback((leverage: number) => {
+    setLeverage(leverage);
+    const newSize = (availableBalance * percent / 100 / Number(entryPrice)) * leverage;
+    setSize(newSize.toString());
+  }, [availableBalance, entryPrice, percent]);
 
   useEffect(() => {
     const input = {
       side,
       entryPrice: Number(entryPrice),
       size: Number(size),
-      leverage: 1,
+      leverage,
     }
 
     const calculated = calculatePosition(input);
@@ -134,7 +142,7 @@ export function TradingPanel() {
       }
       setValidationErrors(validation.errors);
     }
-  }, [side, entryPrice, orderType, size, percent])
+  }, [side, entryPrice, orderType, size, leverage, percent])
 
   return (
     <div className="trading-panel">
@@ -184,11 +192,13 @@ export function TradingPanel() {
       */}
       <PercentSlider value={percent} onChange={handleChangePercent} />
 
+      <LeverageSlider value={leverage} onChange={handleChangeLeverage} />
+
       {/* Calculated values - will be shown after implementation */}
       <div className="summary">
         <div className="summary-row">
           <span>Стоимость ордера</span>
-          <span>{calculatedValues?.notionalValue.toLocaleString()} USDC</span>
+          <span>{calculatedValues?.requiredMargin.toLocaleString()} USDC</span>
         </div>
       </div>
 
