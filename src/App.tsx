@@ -1,3 +1,4 @@
+import { Toaster } from 'sonner'
 import { Chart } from './components/Chart'
 import { TradingPanel } from './components/TradingPanel'
 
@@ -10,6 +11,7 @@ function App() {
       <aside className="sidebar">
         <TradingPanel />
       </aside>
+      <Toaster position="bottom-right" />
     </div>
   )
 }

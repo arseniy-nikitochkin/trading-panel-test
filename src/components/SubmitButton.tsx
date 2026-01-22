@@ -1,3 +1,4 @@
+import classNames from 'classnames'
 import type { Side } from '@/types'
 
 interface SubmitButtonProps {
@@ -17,7 +18,20 @@ interface SubmitButtonProps {
  * CSS классы готовы: .submit-btn, .submit-btn.buy, .submit-btn.sell, .spinner
  */
 export function SubmitButton({ side, disabled, loading, onClick }: SubmitButtonProps) {
+  const buttonText = side === 'long' ? 'Купить BTC' : 'Продать BTC'
+  const isDisabled = disabled || loading
+
   return (
-    <button disabled>TODO: SubmitButton</button>
+    <button 
+      className={classNames('submit-btn', {
+        'buy': side === 'long',
+        'sell': side === 'short',
+      })}
+      disabled={isDisabled}
+      onClick={onClick}
+    >
+      {loading && <span className="spinner" />}
+      {buttonText}
+    </button>
   )
 }

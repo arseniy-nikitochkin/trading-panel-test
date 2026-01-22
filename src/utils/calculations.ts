@@ -32,29 +32,34 @@ export function calculatePosition(input: PositionInput): CalculatedValues {
  */
 export function validatePosition(
   input: PositionInput,
-  calculated: CalculatedValues
+  calculated: CalculatedValues,
+  availableBalance: number,
 ): ValidationResult {
   const errors: string[] = []
-
   // Check all fields are filled and positive
   if (!input.entryPrice || input.entryPrice <= 0) {
-    errors.push('Entry price must be greater than 0')
+    errors.push('Цена входа должна быть больше 0')
   }
   if (!input.size || input.size <= 0) {
-    errors.push('Size must be greater than 0')
+    errors.push('Количество должно быть больше 0')
   }
   if (!input.leverage || input.leverage <= 0) {
-    errors.push('Leverage must be greater than 0')
+    errors.push('Плечо должно быть больше 0')
   }
 
   // Check leverage limit
   if (input.leverage > MAX_LEVERAGE) {
-    errors.push(`Leverage cannot exceed ${MAX_LEVERAGE}x`)
+    errors.push(`Плечо не может превышать ${MAX_LEVERAGE}x`)
   }
 
   // Check margin requirements
   if (calculated.requiredMargin <= calculated.maintenanceMargin) {
-    errors.push('Required margin must be greater than maintenance margin')
+    errors.push('Требуемая маржа должна быть больше маржи обслуживания')
+  }
+
+  // Check available balance
+  if (calculated.requiredMargin > availableBalance) {
+    errors.push('Недостаточный баланс')
   }
 
   return {

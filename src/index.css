@@ -6,16 +6,16 @@
 
 :root {
   --bg-primary: #0b0e11;
-  --bg-secondary: #1e2329;
+  --bg-secondary: #0b0e11;
   --bg-tertiary: #2b3139;
   --border: #2b3139;
   --text-primary: #eaecef;
   --text-secondary: #848e9c;
   --green: #0ecb81;
-  --green-hover: #0dd991;
-  --red: #f6465d;
+  --green-hover: #0eec91;
+  --red: #f3465d;
   --red-hover: #ff5a70;
-  --yellow: #fcd535;
+  --yellow: #f7931a;
 }
 
 body {
@@ -72,7 +72,7 @@ body {
   align-items: center;
   justify-content: center;
   color: var(--text-secondary);
-  background: var(--bg-primary);
+  background: var(--bg-secondary);
 }
 
 /* Trading Panel Layout */
@@ -105,6 +105,9 @@ body {
   justify-content: space-between;
   font-size: 12px;
   color: var(--text-secondary);
+}
+.balance-suffix {
+  color: var(--text-primary);
 }
 
 /* Summary */
@@ -141,6 +144,7 @@ body {
 /* Side Tabs (Buy/Sell) */
 .side-tabs {
   display: flex;
+  width: 100%;
   gap: 8px;
 }
 
@@ -152,14 +156,19 @@ body {
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: all 0.25s;
   background: var(--bg-tertiary);
   color: var(--text-secondary);
 }
 
+
 .side-tab.buy.active {
   background: var(--green);
   color: var(--bg-primary);
+}
+
+.side-tab.buy.active:hover {
+  background: var(--green-hover);
 }
 
 .side-tab.sell.active {
@@ -167,12 +176,14 @@ body {
   color: white;
 }
 
+.side-tab.sell.active:hover {
+  background: var(--red-hover);
+}
+
 /* Order Type Selector */
 .order-types {
   display: flex;
   gap: 4px;
-  background: var(--bg-tertiary);
-  padding: 4px;
   border-radius: 4px;
 }
 
@@ -181,7 +192,7 @@ body {
   padding: 6px 12px;
   border: none;
   border-radius: 2px;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
   background: transparent;
   color: var(--text-secondary);
@@ -189,7 +200,7 @@ body {
 
 .order-type.active {
   background: var(--bg-secondary);
-  color: var(--text-primary);
+  color: var(--yellow);
 }
 
 /* Input Field */
@@ -199,8 +210,8 @@ body {
   gap: 4px;
 }
 
-.input-field label {
-  font-size: 12px;
+.input-label {
+  font-size: 10px;
   color: var(--text-secondary);
 }
 
@@ -210,11 +221,12 @@ body {
   background: var(--bg-tertiary);
   border-radius: 4px;
   padding: 0 12px;
+  justify-content: space-between;
 }
 
 .input-wrapper input {
   flex: 1;
-  padding: 12px 0;
+  padding-bottom: 6px;
   border: none;
   background: transparent;
   color: var(--text-primary);
@@ -227,32 +239,86 @@ body {
 }
 
 .input-suffix {
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font-size: 14px;
 }
 
 /* Percent Slider */
 .percent-slider {
   display: flex;
+  flex-direction: column;
   gap: 8px;
 }
 
-.percent-btn {
-  flex: 1;
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--text-secondary);
+.percent-slider-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   font-size: 12px;
-  cursor: pointer;
-  transition: all 0.15s;
+  color: var(--text-secondary);
 }
 
-.percent-btn:hover,
-.percent-btn.active {
-  border-color: var(--yellow);
-  color: var(--yellow);
+.percent-slider-label span {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.percent-slider-input {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-tertiary);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.percent-slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--yellow);
+  cursor: pointer;
+  border: 2px solid var(--bg-primary);
+  transition: all 0.2s;
+  margin-top: -5px;
+}
+
+.percent-slider-input::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 4px rgba(247, 147, 26, 0.2);
+}
+
+.percent-slider-input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--yellow);
+  cursor: pointer;
+  border: 2px solid var(--bg-primary);
+  transition: all 0.2s;
+  margin-top: -5px;
+}
+
+.percent-slider-input::-moz-range-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 4px rgba(247, 147, 26, 0.2);
+}
+
+.percent-slider-input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-tertiary);
+  border: none;
+}
+
+.percent-slider-input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-tertiary);
 }
 
 /* Submit Button */
@@ -264,7 +330,11 @@ body {
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .submit-btn.buy {
@@ -288,6 +358,17 @@ body {
 .submit-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+  pointer-events: none;
+}
+
+.submit-btn.buy:disabled {
+  background: var(--green);
+  opacity: 0.5;
+}
+
+.submit-btn.sell:disabled {
+  background: var(--red);
+  opacity: 0.5;
 }
 
 /* Spinner */
@@ -303,4 +384,52 @@ body {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+/* Validation Errors */
+.validation-errors {
+  background: rgba(246, 70, 93, 0.1);
+  border: 1px solid var(--red);
+  border-radius: 4px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.validation-error-item {
+  color: var(--red);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Sonner Toast Styles */
+[data-sonner-toast] {
+  background: rgba(0, 0, 0, 0.8) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border) !important;
+  backdrop-filter: blur(8px);
+  padding: 12px 16px;
+}
+
+[data-sonner-toast] [data-title] {
+  color: var(--text-primary) !important;
+}
+
+[data-sonner-toast] [data-description] {
+  color: var(--text-secondary) !important;
+}
+
+[data-sonner-toast] [data-icon] {
+  margin-right: 8px;
+}
+
+[data-sonner-toast] [data-close-button] {
+  color: var(--text-primary) !important;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+[data-sonner-toast] [data-close-button]:hover {
+  opacity: 1;
 }

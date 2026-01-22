@@ -16,6 +16,12 @@ interface PriceInputProps {
  */
 export function PriceInput({ value, onChange, label, suffix, placeholder }: PriceInputProps) {
   return (
-    <div>TODO: PriceInput</div>
+    <div className="input-wrapper">
+      <div>
+        <label className="input-label">{label}</label>
+        <input className="input-field" type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} />
+      </div>
+      <span className="input-suffix">{suffix}</span>
+    </div>
   )
 }

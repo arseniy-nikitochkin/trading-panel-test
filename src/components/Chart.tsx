@@ -1,4 +1,8 @@
 import { useEffect, useRef } from 'react'
+import { createChart } from 'lightweight-charts';
+import { candlestickData } from '@/data/candlesticks';
+
+// ...
 
 // Data is ready to use
 // import { candlestickData, volumeData } from '@/data/candlesticks'
@@ -32,16 +36,50 @@ interface ChartProps {
  */
 export function Chart({ symbol = 'BTC/USDC' }: ChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const chartRef = useRef<ReturnType<typeof createChart> | null>(null)
 
   useEffect(() => {
     if (!containerRef.current) return
-
-    // TODO: Initialize chart here
-
+    
+    const chartOptions = {
+      layout: {
+        background: { type: 'solid', color: '#0b0e11' },
+        textColor: '#888',
+      },
+      grid: {
+        vertLines: { color: '#2b3139' },
+        horzLines: { color: '#2b3139' },
+      },
+      rightPriceScale: {
+        borderColor: '#2b3139',
+      },
+      timeScale: {
+        borderColor: '#2b3139',
+      },
+      autoSize: true,
+    };
+    
+    const chart = createChart(containerRef.current, chartOptions);
+    const candlestickSeries = chart.addCandlestickSeries({
+      upColor: '#26a69a',
+      downColor: '#ef5350',
+      borderVisible: false,
+      wickUpColor: '#26a69a',
+      wickDownColor: '#ef5350',
+    });
+    candlestickSeries.setData(candlestickData);
+    chart.timeScale().fitContent();
+    
+    chartRef.current = chart;
+  
     return () => {
-      // TODO: Cleanup
+      if (chartRef.current) {
+        chartRef.current.remove();
+        chartRef.current = null;
+      }
     }
   }, [])
+
 
   return (
     <div className="chart-container">
@@ -49,7 +87,6 @@ export function Chart({ symbol = 'BTC/USDC' }: ChartProps) {
         <span className="chart-symbol">{symbol}</span>
       </div>
       <div className="chart-placeholder" ref={containerRef}>
-        <span>TODO: Подключить lightweight-charts</span>
       </div>
     </div>
   )

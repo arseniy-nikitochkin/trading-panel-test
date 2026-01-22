@@ -15,6 +15,12 @@ interface SizeInputProps {
  */
 export function SizeInput({ value, onChange, label, suffix, placeholder }: SizeInputProps) {
   return (
-    <div>TODO: SizeInput</div>
+    <div className="input-wrapper">
+      <div>
+        <label className="input-label">{label}</label>
+        <input className="input-field" type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} />
+      </div>
+      <span className="input-suffix">{suffix}</span>
+    </div>
   )
 }

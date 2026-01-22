@@ -3,19 +3,32 @@ interface PercentSliderProps {
   onChange: (percent: number) => void
 }
 
-const PERCENT_OPTIONS = [25, 50, 75, 100]
-
 /**
- * TODO: Реализовать компонент
+ * Slider component for selecting percentage from 0% to 100%
  * 
- * 4 кнопки: 25%, 50%, 75%, 100%
- * Выбранная кнопка подсвечена
- * При клике вызывается onChange с процентом
- * 
- * CSS классы готовы: .percent-slider, .percent-btn, .percent-btn.active
+ * Displays current value and allows smooth selection via range input
  */
 export function PercentSlider({ value, onChange }: PercentSliderProps) {
+  const currentValue = value ?? 0
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newValue = parseInt(e.target.value, 10)
+    onChange(newValue)
+  }
+
   return (
-    <div>TODO: PercentSlider</div>
+    <div className="percent-slider">
+      <div className="percent-slider-label">
+        <span>{currentValue}%</span>
+      </div>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        value={currentValue}
+        onChange={handleChange}
+        className="percent-slider-input"
+      />
+    </div>
   )
 }
