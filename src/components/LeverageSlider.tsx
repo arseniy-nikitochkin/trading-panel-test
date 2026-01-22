@@ -17,9 +17,9 @@ export function LeverageSlider({ value, onChange }: LeverageSliderProps) {
   }
 
   return (
-    <div className="percent-slider">
+    <div className="slider">
       <label htmlFor="leverage-slider">Плечо</label>
-      <div className="percent-slider-label">
+      <div className="slider-label">
         <span>{currentValue}x</span>
       </div>
       <input
@@ -28,7 +28,7 @@ export function LeverageSlider({ value, onChange }: LeverageSliderProps) {
         max="20"
         value={currentValue}
         onChange={handleChange}
-        className="percent-slider-input"
+        className="slider-input"
       />
     </div>
   )

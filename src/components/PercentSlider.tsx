@@ -17,8 +17,8 @@ export function PercentSlider({ value, onChange }: PercentSliderProps) {
   }
 
   return (
-    <div className="percent-slider">
-      <div className="percent-slider-label">
+    <div className="slider">
+      <div className="slider-label">
         <span>{currentValue}%</span>
       </div>
       <input
@@ -27,7 +27,7 @@ export function PercentSlider({ value, onChange }: PercentSliderProps) {
         max="100"
         value={currentValue}
         onChange={handleChange}
-        className="percent-slider-input"
+        className="slider-input"
       />
     </div>
   )
