@@ -6,13 +6,6 @@ interface SizeInputProps {
   onChange: (value: string) => void
 }
 
-/**
- * TODO: Реализовать компонент
- * 
- * Инпут для количества (аналогичен PriceInput)
- * 
- * CSS классы готовы: .input-field, .input-wrapper, .input-suffix
- */
 export function SizeInput({ value, onChange, label, suffix, placeholder }: SizeInputProps) {
   return (
     <div className="input-wrapper">

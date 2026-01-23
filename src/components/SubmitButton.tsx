@@ -8,15 +8,6 @@ interface SubmitButtonProps {
   onClick: () => void
 }
 
-/**
- * TODO: Реализовать компонент
- * 
- * Кнопка "Купить BTC" (зелёная) или "Продать BTC" (красная)
- * Показывает спиннер при loading
- * Блокируется при disabled или loading
- * 
- * CSS классы готовы: .submit-btn, .submit-btn.buy, .submit-btn.sell, .spinner
- */
 export function SubmitButton({ side, disabled, loading, onClick }: SubmitButtonProps) {
   const buttonText = side === 'long' ? 'Купить BTC' : 'Продать BTC'
   const isDisabled = disabled || loading
