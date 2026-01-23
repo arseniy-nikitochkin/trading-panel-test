@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createChart } from 'lightweight-charts';
-import { candlestickData } from '@/data/candlesticks';
+import { candlestickData, volumeData } from '@/data/candlesticks';
 import { getCSSVar } from '@/utils/style';
 
 interface ChartProps {
@@ -57,14 +57,56 @@ export function Chart({ symbol = 'BTC/USDC' }: ChartProps) {
     };
 
     const chart = createChart(containerRef.current, chartOptions);
+    
+    // Configure right price scale for candlesticks with bottom margin
+    chart.priceScale('right').applyOptions({
+      scaleMargins: {
+        top: 0.1,
+        bottom: 0.3, // Leave space at bottom for volume
+      },
+    });
+    
+    // Add candlestick series
     const candlestickSeries = chart.addCandlestickSeries({
       upColor: getCSSVar('--green'),
       downColor: getCSSVar('--red'),
       borderVisible: false,
       wickUpColor: getCSSVar('--green'),
       wickDownColor: getCSSVar('--red'),
+      priceScaleId: 'right',
     });
     candlestickSeries.setData(candlestickData);
+
+    // Add volume histogram series at the bottom
+    const volumeSeries = chart.addHistogramSeries({
+      priceFormat: {
+        type: 'volume',
+      },
+      priceScaleId: 'left',
+    });
+    
+    // Configure left price scale for volume to position it at bottom
+    chart.priceScale('left').applyOptions({
+      scaleMargins: {
+        top: 0.7,
+        bottom: 0,
+      },
+    });
+
+    const volumeDataWithColors = volumeData.map((item, index) => {
+      const candle = candlestickData[index];
+      const isUp = candle.close >= candle.open;
+      const greenColor = getCSSVar('--green') + '80'; // Add opacity
+      const redColor = getCSSVar('--red') + '80'; // Add opacity
+      
+      return {
+        time: item.time,
+        value: item.value,
+        color: isUp ? greenColor : redColor,
+      };
+    });
+
+    volumeSeries.setData(volumeDataWithColors);
     chart.timeScale().fitContent();
 
     chartRef.current = chart;
@@ -99,6 +141,7 @@ export function Chart({ symbol = 'BTC/USDC' }: ChartProps) {
       <div className="chart-header">
         <span className="chart-symbol">{symbol}</span>
       </div>
+
       <div className="chart-placeholder" ref={containerRef}>
       </div>
     </div>
