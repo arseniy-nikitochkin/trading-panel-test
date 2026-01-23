@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { createChart } from 'lightweight-charts';
 import { candlestickData } from '@/data/candlesticks';
+import { getCSSVar } from '@/utils/style';
 
 interface ChartProps {
   symbol?: string
@@ -40,28 +41,28 @@ export function Chart({ symbol = 'BTC/USDC' }: ChartProps) {
 
     const chartOptions = {
       layout: {
-        background: { type: 'solid', color: '#0b0e11' },
-        textColor: '#888',
+        background: { type: 'solid' as const, color: getCSSVar('--bg-primary') },
+        textColor: getCSSVar('--text-secondary'),
       },
       grid: {
-        vertLines: { color: '#2b3139' },
-        horzLines: { color: '#2b3139' },
+        vertLines: { color: getCSSVar('--border') },
+        horzLines: { color: getCSSVar('--border') },
       },
       rightPriceScale: {
-        borderColor: '#2b3139',
+        borderColor: getCSSVar('--border'),
       },
       timeScale: {
-        borderColor: '#2b3139',
+        borderColor: getCSSVar('--border'),
       },
     };
 
     const chart = createChart(containerRef.current, chartOptions);
     const candlestickSeries = chart.addCandlestickSeries({
-      upColor: '#26a69a',
-      downColor: '#ef5350',
+      upColor: getCSSVar('--green'),
+      downColor: getCSSVar('--red'),
       borderVisible: false,
-      wickUpColor: '#26a69a',
-      wickDownColor: '#ef5350',
+      wickUpColor: getCSSVar('--green'),
+      wickDownColor: getCSSVar('--red'),
     });
     candlestickSeries.setData(candlestickData);
     chart.timeScale().fitContent();
@@ -92,6 +93,7 @@ export function Chart({ symbol = 'BTC/USDC' }: ChartProps) {
       <div className="chart-header">
         <span className="chart-symbol">{symbol}</span>
       </div>
+      
       <div className="chart-placeholder" ref={containerRef}>
       </div>
     </div>

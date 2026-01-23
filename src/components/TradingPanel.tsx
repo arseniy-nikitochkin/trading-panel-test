@@ -16,11 +16,11 @@ import { LeverageSlider } from './LeverageSlider';
 
 // Available balance (mock data)
 const availableBalance = 10000 // USDC
-const currentPrice = candlestickData[candlestickData.length - 1].close;
+const currentPrice = candlestickData[candlestickData.length - 1].close.toString();
 
 export function TradingPanel() {
   const [side, setSide] = useState<Side>('long')
-  const [entryPrice, setEntryPrice] = useState<string>(currentPrice.toString());
+  const [entryPrice, setEntryPrice] = useState<string>(currentPrice);
   const [orderType, setOrderType] = useState<OrderType>('limit');
   const [size, setSize] = useState<string>('0');
   const [percent, setPercent] = useState<number>(0);
@@ -31,7 +31,7 @@ export function TradingPanel() {
 
   const handleChangeOrderType = useCallback((type: OrderType) => {
     setOrderType(type);
-    setEntryPrice(currentPrice.toString());
+    setEntryPrice(currentPrice);
   }, [orderType]);
 
   const handleSubmit = useCallback(async () => {
@@ -103,21 +103,25 @@ export function TradingPanel() {
   const handleChangePercent = useCallback((percent: number) => {
     const newSize = (availableBalance * percent / 100 / Number(entryPrice)) * leverage;
     setPercent(percent);
+
     if (isNaN(Number(newSize)) || Number(newSize) <= 0 || newSize === Infinity) {
       setSize('0');
       return;
     }
+
     setSize(newSize.toString());
   }, [availableBalance, entryPrice, leverage]);
 
   const handleChangeSize = useCallback((size: string) => {
     setSize(size);
+
     const calculatedPercent = Math.round(Number(size) * Number(entryPrice) / leverage / availableBalance * 100);
     setPercent(Math.max(0, Math.min(100, calculatedPercent)));
   }, [availableBalance, entryPrice, leverage]);
 
   const handleChangeLeverage = useCallback((leverage: number) => {
     setLeverage(leverage);
+
     const newSize = (availableBalance * percent / 100 / Number(entryPrice)) * leverage;
     setSize(newSize.toString());
   }, [availableBalance, entryPrice, percent]);
@@ -140,6 +144,7 @@ export function TradingPanel() {
       if (!isNaN(Number(calculated.requiredMargin))) {
         setCalculatedValues(calculated);
       }
+
       setValidationErrors(validation.errors);
     }
   }, [side, entryPrice, orderType, size, leverage, percent])
@@ -155,14 +160,20 @@ export function TradingPanel() {
         Props: value: Side, onChange: (side: Side) => void
         Табы "Buy" (long) / "Sell" (short)
       */}
-      <SideTabs value={side} onChange={setSide} />
+      <SideTabs
+        value={side}
+        onChange={setSide}
+      />
 
       {/* 
         КОМПОНЕНТ 2: OrderTypeSelector
         Props: value: 'limit' | 'market', onChange: (type) => void
         Табы "Лимитный" / "Рыночный"
       */}
-      <OrderTypeSelector value={orderType} onChange={handleChangeOrderType} />
+      <OrderTypeSelector
+        value={orderType}
+        onChange={handleChangeOrderType}
+      />
 
       <div className="balance-row">
         <span>Доступно</span>
@@ -175,7 +186,13 @@ export function TradingPanel() {
         Инпут для цены с лейблом
       */}
       {orderType === 'limit' && (
-        <PriceInput value={entryPrice} onChange={setEntryPrice} label="Цена" suffix="USDC" placeholder="Введите цену" />
+        <PriceInput
+          value={entryPrice}
+          onChange={setEntryPrice}
+          label="Цена"
+          suffix="USDC"
+          placeholder="Введите цену"
+        />
       )}
 
       {/* 
@@ -183,7 +200,12 @@ export function TradingPanel() {
         Props: value: string, onChange: (value: string) => void, currency: string
         Инпут для количества
       */}
-      <SizeInput value={size} onChange={handleChangeSize} label="Количество" suffix="BTC" placeholder="Введите количество" />
+      <SizeInput
+        value={size}
+        onChange={handleChangeSize}
+        label="Количество"
+        suffix="BTC"
+        placeholder="Введите количество" />
 
       {/* 
         КОМПОНЕНТ 5: PercentSlider
@@ -207,7 +229,12 @@ export function TradingPanel() {
         Props: side: Side, disabled: boolean, loading: boolean, onClick: () => void
         Кнопка "Купить BTC" / "Продать BTC"
       */}
-      <SubmitButton side={side} disabled={validationErrors.length > 0} loading={loading} onClick={handleSubmit} />
+      <SubmitButton
+        side={side}
+        disabled={validationErrors.length > 0}
+        loading={loading}
+        onClick={handleSubmit}
+      />
 
       {/* Validation Errors */}
       {validationErrors.length > 0 && (

@@ -22,6 +22,7 @@ export function LeverageSlider({ value, onChange }: LeverageSliderProps) {
       <div className="slider-label">
         <span>{currentValue}x</span>
       </div>
+      
       <input
         type="range"
         min="1"

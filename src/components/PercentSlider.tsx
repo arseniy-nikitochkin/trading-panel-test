@@ -21,6 +21,7 @@ export function PercentSlider({ value, onChange }: PercentSliderProps) {
       <div className="slider-label">
         <span>{currentValue}%</span>
       </div>
+
       <input
         type="range"
         min="0"
