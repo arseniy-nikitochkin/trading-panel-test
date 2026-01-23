@@ -24,6 +24,8 @@ export function TradingPanel() {
   const [calculatedValues, setCalculatedValues] = useState<CalculatedValues | null>(null);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [leverage, setLeverage] = useState<number>(1);
+  const [isPristine, setIsPristine] = useState<boolean>(true);
+  
   const { handleSubmit, loading } = useHandleSubmit({ side, size, entryPrice, leverage });
 
   const handleChangeOrderType = useCallback((type: OrderType) => {
@@ -34,17 +36,19 @@ export function TradingPanel() {
   const handleChangePercent = useCallback((percent: number) => {
     const newSize = (availableBalance * percent / 100 / Number(entryPrice)) * leverage;
     setPercent(percent);
-
+    setIsPristine(false);
+    
     if (isNaN(Number(newSize)) || Number(newSize) <= 0 || newSize === Infinity) {
       setSize('0');
       return;
     }
-
+    
     setSize(newSize.toString());
   }, [availableBalance, entryPrice, leverage]);
 
   const handleChangeSize = useCallback((size: string) => {
     setSize(size);
+    setIsPristine(false);
 
     const calculatedPercent = Math.round(Number(size) * Number(entryPrice) / leverage / availableBalance * 100);
     setPercent(Math.max(0, Math.min(100, calculatedPercent)));
@@ -137,7 +141,7 @@ export function TradingPanel() {
       />
 
       {/* Validation Errors */}
-      {validationErrors.length > 0 && (
+      {validationErrors.length > 0 && !isPristine && (
         <div className="validation-errors">
           {validationErrors.map((error, index) => (
             <div key={index} className="validation-error-item">
