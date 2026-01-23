@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import type { CalculatedValues, Side } from '@/types'
 import { calculatePosition, validatePosition } from '@/utils/calculations'
 import { candlestickData } from '@/data/candlesticks';
@@ -25,6 +25,7 @@ export function TradingPanel() {
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [leverage, setLeverage] = useState<number>(1);
   const [isPristine, setIsPristine] = useState<boolean>(true);
+  const pristineTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   
   const { handleSubmit, loading } = useHandleSubmit({ side, size, entryPrice, leverage });
 
@@ -36,7 +37,14 @@ export function TradingPanel() {
   const handleChangePercent = useCallback((percent: number) => {
     const newSize = (availableBalance * percent / 100 / Number(entryPrice)) * leverage;
     setPercent(percent);
-    setIsPristine(false);
+    
+    // Debounce isPristine to avoid flashing validation errors while sliding
+    if (pristineTimeoutRef.current) {
+      clearTimeout(pristineTimeoutRef.current);
+    }
+    pristineTimeoutRef.current = setTimeout(() => {
+      setIsPristine(false);
+    }, 200);
     
     if (isNaN(Number(newSize)) || Number(newSize) <= 0 || newSize === Infinity) {
       setSize('0');
@@ -82,7 +90,16 @@ export function TradingPanel() {
 
       setValidationErrors(validation.errors);
     }
-  }, [side, entryPrice, orderType, size, leverage, percent])
+  }, [side, entryPrice, orderType, size, leverage, percent]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (pristineTimeoutRef.current) {
+        clearTimeout(pristineTimeoutRef.current);
+      }
+    };
+  }, []);
 
   return (
     <div className="trading-panel">
