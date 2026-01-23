@@ -2,11 +2,6 @@ import { useEffect, useRef } from 'react'
 import { createChart } from 'lightweight-charts';
 import { candlestickData } from '@/data/candlesticks';
 
-// ...
-
-// Data is ready to use
-// import { candlestickData, volumeData } from '@/data/candlesticks'
-
 interface ChartProps {
   symbol?: string
 }
@@ -39,8 +34,10 @@ export function Chart({ symbol = 'BTC/USDC' }: ChartProps) {
   const chartRef = useRef<ReturnType<typeof createChart> | null>(null)
 
   useEffect(() => {
-    if (!containerRef.current) return
-    
+    if (!containerRef.current) {
+      return;
+    }
+
     const chartOptions = {
       layout: {
         background: { type: 'solid', color: '#0b0e11' },
@@ -56,9 +53,8 @@ export function Chart({ symbol = 'BTC/USDC' }: ChartProps) {
       timeScale: {
         borderColor: '#2b3139',
       },
-      autoSize: true,
     };
-    
+
     const chart = createChart(containerRef.current, chartOptions);
     const candlestickSeries = chart.addCandlestickSeries({
       upColor: '#26a69a',
@@ -69,9 +65,19 @@ export function Chart({ symbol = 'BTC/USDC' }: ChartProps) {
     });
     candlestickSeries.setData(candlestickData);
     chart.timeScale().fitContent();
-    
+
     chartRef.current = chart;
-  
+
+    new ResizeObserver(entries => {
+      if (entries.length === 0 || entries[0].target !== containerRef.current) {
+        return;
+      }
+
+      const newRect = entries[0].contentRect;
+      chart.applyOptions({ height: newRect.height - 10, width: newRect.width - 10 });
+      chart.timeScale().fitContent();
+    }).observe(containerRef.current!);
+
     return () => {
       if (chartRef.current) {
         chartRef.current.remove();
