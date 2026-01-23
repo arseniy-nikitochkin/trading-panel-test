@@ -31,8 +31,8 @@ interface ChartProps {
  * ```
  */
 export function Chart({ symbol = 'BTC/USDC' }: ChartProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const chartRef = useRef<ReturnType<typeof createChart> | null>(null)
+  const containerRef = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<ReturnType<typeof createChart> | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) {
@@ -69,7 +69,7 @@ export function Chart({ symbol = 'BTC/USDC' }: ChartProps) {
 
     chartRef.current = chart;
 
-    new ResizeObserver(entries => {
+    const resizeObserver = new ResizeObserver(entries => {
       if (entries.length === 0 || entries[0].target !== containerRef.current) {
         return;
       }
@@ -77,14 +77,20 @@ export function Chart({ symbol = 'BTC/USDC' }: ChartProps) {
       const newRect = entries[0].contentRect;
       chart.applyOptions({ height: newRect.height - 10, width: newRect.width - 10 });
       chart.timeScale().fitContent();
-    }).observe(containerRef.current!);
+    });
+
+    if (containerRef.current) {
+      resizeObserver.observe(containerRef.current);
+    }
 
     return () => {
+      resizeObserver.disconnect();
+
       if (chartRef.current) {
         chartRef.current.remove();
         chartRef.current = null;
       }
-    }
+    };
   }, [])
 
 
@@ -93,7 +99,6 @@ export function Chart({ symbol = 'BTC/USDC' }: ChartProps) {
       <div className="chart-header">
         <span className="chart-symbol">{symbol}</span>
       </div>
-      
       <div className="chart-placeholder" ref={containerRef}>
       </div>
     </div>

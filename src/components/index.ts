@@ -1,4 +1,5 @@
 export { Chart } from './Chart'
+export { VolumeChart } from './VolumeChart'
 export { TradingPanel } from './TradingPanel'
 export { SideTabs } from './SideTabs'
 export { OrderTypeSelector } from './OrderTypeSelector'
