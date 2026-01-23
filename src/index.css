@@ -250,6 +250,13 @@ body {
   gap: 8px;
 }
 
+.slider label {
+  margin-top: 8px;
+  margin-bottom: -3px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
 .slider-label {
   display: flex;
   justify-content: space-between;
